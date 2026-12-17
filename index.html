@@ -17,9 +17,9 @@ html,body{height:100%;background:#000;color:#fff;font-family:'Poppins','Noto San
   radial-gradient(ellipse at 20% 30%,rgba(255,210,120,.18),transparent 40%),
   radial-gradient(ellipse at 80% 10%,rgba(120,130,255,.35),transparent 50%),
   linear-gradient(#0a0b3a,#05061a 60%,#000)}
-#bgvid{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.7)}
+#bgvid{position:fixed;inset:0;width:100%;height:100%;object-fit:cover}
 #rain{position:fixed;inset:0;pointer-events:none}
-.vignette{position:fixed;inset:0;background:radial-gradient(circle,transparent 40%,rgba(0,0,0,.65));pointer-events:none}
+.vignette{position:fixed;inset:0;background:radial-gradient(circle,rgba(0,0,0,.3) 40%,rgba(0,0,0,.7));pointer-events:none}
 /* ---------- enter screen ---------- */
 #enter{position:fixed;inset:0;z-index:50;background:#000;display:grid;place-items:center;cursor:pointer;font-size:20px;font-weight:600;transition:opacity .8s,visibility .8s}
 #enter.hide{opacity:0;visibility:hidden}
@@ -162,11 +162,11 @@ addEventListener('resize',size);size();
 (function(){
  const c=$('cent'),x=c.getContext('2d');let W,H;
  function rs(){W=c.width=innerWidth;H=c.height=innerHeight}addEventListener('resize',rs);rs();
- const N=26,GAP=24,SP=7.5,WD=16;                  // ปล้อง / ระยะห่าง / ความเร็ว / ความกว้าง
+ const S=1.5,N=26,GAP=24*S,SP=8.5,WD=16*S;   // S = ขนาดตัว                  // ปล้อง / ระยะห่าง / ความเร็ว / ความกว้าง
  const seg=Array.from({length:N},()=>({x:-999,y:-999}));
  let ang=0,t=0,wob=0,dist=0,mode='wait',waitUntil=performance.now()+1200,last=-1,base=0,born=0,dx=1,dy=0;
  const wdAt=i=>{const k=Math.max(0,i-(N-6));return WD*(1-k*.15)};
- const off=p=>p.x<-170||p.x>W+170||p.y<-170||p.y>H+170;
+ const off=p=>p.x<-260||p.x>W+260||p.y<-260||p.y>H+260;
  function spawn(now){
   let k;do{k=(Math.random()*4)|0}while(k===last);last=k;
   const C=[[0,0],[1,0],[1,1],[0,1]],s=C[k],e=C[(k+2)%4];
@@ -191,7 +191,7 @@ addEventListener('resize',size);size();
   const B=[0,side*wd*.75];
   let F,K;
   if(long){F=[-L*1.05+sw*5,side*(wd+L*.42)];K=[-L*.4,side*(wd+L*.34)]}
-  else{F=[-4+sw*16,side*(wd+L*.95-lift*4)];K=[5+sw*7,side*(wd+L*.5+lift*8)]}
+  else{F=[-4+sw*20,side*(wd+L*.95-lift*4)];K=[5+sw*7,side*(wd+L*.5+lift*8)]}
   const P=[];
   const C1=[(B[0]+K[0])/2,(B[1]+K[1])/2],C2=[(K[0]+F[0])/2,(K[1]+F[1])/2];
   for(let u=0;u<=1;u+=1/6)P.push(q(B,C1,K,u));
@@ -220,12 +220,15 @@ addEventListener('resize',size);size();
   x.quadraticCurveTo(-L*.88,0,-L,-wd*.78);x.closePath();
  }
  const smoke=[];
- function emit(){if(smoke.length>650)return;for(let k=0;k<8;k++){const s=seg[(Math.random()*N)|0];
-  smoke.push({x:s.x+(Math.random()-.5)*26,y:s.y+(Math.random()-.5)*26,vx:(Math.random()-.5)*.7,vy:-.25-Math.random()*.7,r:18+Math.random()*18,life:0,max:90+Math.random()*90})}}
- function drawSmoke(){for(let i=smoke.length-1;i>=0;i--){const p=smoke[i];p.life++;p.x+=p.vx;p.y+=p.vy;p.vx*=.99;p.r+=.95;
-  const a=Math.pow(1-p.life/p.max,2),g=x.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r);
-  g.addColorStop(0,`rgba(130,10,14,${.5*a})`);g.addColorStop(.3,`rgba(22,2,4,${.85*a})`);g.addColorStop(.65,`rgba(0,0,0,${.55*a})`);g.addColorStop(.85,`rgba(70,50,60,${.16*a})`);g.addColorStop(1,'rgba(0,0,0,0)');
-  x.fillStyle=g;x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill();if(p.life>=p.max)smoke.splice(i,1)}}
+ const spr=document.createElement('canvas');spr.width=spr.height=128;
+ {const g=spr.getContext('2d'),r=g.createRadialGradient(64,64,0,64,64,64);
+  r.addColorStop(0,'rgba(130,10,14,.5)');r.addColorStop(.3,'rgba(22,2,4,.85)');r.addColorStop(.65,'rgba(0,0,0,.55)');r.addColorStop(.85,'rgba(70,50,60,.16)');r.addColorStop(1,'rgba(0,0,0,0)');
+  g.fillStyle=r;g.fillRect(0,0,128,128)}
+ function emit(){if(smoke.length>110)return;for(let k=0;k<2;k++){const s=seg[(Math.random()*N)|0];
+  smoke.push({x:s.x+(Math.random()-.5)*26,y:s.y+(Math.random()-.5)*26,vx:(Math.random()-.5)*.7,vy:-.25-Math.random()*.7,r:(16+Math.random()*14)*S,life:0,max:55+Math.random()*50})}}
+ function drawSmoke(){for(let i=smoke.length-1;i>=0;i--){const p=smoke[i];p.life++;p.x+=p.vx;p.y+=p.vy;p.vx*=.99;p.r+=.95*S;
+  x.globalAlpha=Math.pow(1-p.life/p.max,2);x.drawImage(spr,p.x-p.r,p.y-p.r,p.r*2,p.r*2);if(p.life>=p.max)smoke.splice(i,1)}
+  x.globalAlpha=1}
  function step(now){
   t+=.12;wob+=.018;
   x.clearRect(0,0,W,H);
@@ -234,17 +237,17 @@ addEventListener('resize',size);size();
   const h=seg[0];h.x+=Math.cos(ang)*SP;h.y+=Math.sin(ang)*SP;dist+=SP;
   for(let i=1;i<N;i++){const p=seg[i-1],s=seg[i];const a=Math.atan2(p.y-s.y,p.x-s.x);s.x=p.x-Math.cos(a)*GAP;s.y=p.y-Math.sin(a)*GAP}
   if(now-born>1500&&seg.every(off)){mode='wait';waitUntil=now+1500+Math.random()*3500;requestAnimationFrame(step);return}
-  const dk=x.createRadialGradient(h.x,h.y,20,h.x,h.y,320);dk.addColorStop(0,'rgba(0,0,0,.6)');dk.addColorStop(1,'rgba(0,0,0,0)');
-  x.fillStyle=dk;x.fillRect(0,0,W,H);
+  const dk=x.createRadialGradient(h.x,h.y,30,h.x,h.y,480);dk.addColorStop(0,'rgba(0,0,0,.6)');dk.addColorStop(1,'rgba(0,0,0,0)');
+  x.fillStyle=dk;x.fillRect(h.x-480,h.y-480,960,960);
   const fl=Math.max(0,.1-(now-born)/8000);if(fl>0){x.fillStyle=`rgba(140,0,0,${fl})`;x.fillRect(0,0,W,H)}
   emit();drawSmoke();
   const ang_i=i=>{const p=seg[Math.max(i-1,0)],q2=seg[Math.min(i+1,N-1)];return Math.atan2(p.y-q2.y,p.x-q2.x)};
-  const PH=dist*.05;                                  // ก้าวผูกกับระยะที่เดินจริง
-  x.shadowColor='rgba(0,0,0,.75)';x.shadowBlur=7;x.shadowOffsetY=5;
+  const PH=dist*.03;                                  // ก้าวผูกกับระยะที่เดินจริง
+  x.shadowColor='transparent';
   for(let i=N-1;i>=1;i--){
    const s=seg[i],last=i===N-1,L=last?50:30*(1-i/N*.25);
-   x.save();x.translate(s.x,s.y);x.rotate(ang_i(i));
-   leg(PH-i*.62,1,wdAt(i),L,last);leg(PH-i*.62+Math.PI,-1,wdAt(i),L,last);
+   x.save();x.translate(s.x,s.y);x.rotate(ang_i(i));x.scale(S,S);
+   leg(PH-i*.62,1,wdAt(i)/S,L,last);leg(PH-i*.62+Math.PI,-1,wdAt(i)/S,L,last);
    x.restore();
   }
   x.lineCap='round';x.strokeStyle='#030304';
@@ -264,7 +267,7 @@ addEventListener('resize',size);size();
    x.restore();
   }
   const hw=17;
-  x.save();x.translate(h.x,h.y);x.rotate(ang);
+  x.save();x.translate(h.x,h.y);x.rotate(ang);x.scale(S,S);
   antenna(-1,t);antenna(1,t);
   const o=Math.sin(t*1.2)*3+3;fang(-1,o);fang(1,o);
   x.shadowColor='rgba(0,0,0,.75)';x.shadowBlur=8;x.shadowOffsetY=4;
